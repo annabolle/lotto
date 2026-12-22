@@ -1,4 +1,4 @@
-import { TICKETS } from './tickets.js';
+import { TICKETS } from './tickets.js?v=829820d';
 
 const $ = (id) => document.getElementById(id);
 const fmtDate = (iso, opts) =>
@@ -48,29 +48,22 @@ function renderCurrent(draw) {
   wrap.replaceChildren();
   TICKETS.forEach((t, i) => {
     const r = results[i];
-    const card = document.createElement('article');
-    card.className = `slip${isWin(r) ? ' win' : ''}`;
-    card.style.setProperty('--delay', `${1900 + i * 70}ms`);
-
-    const grid = Array.from({ length: 49 }, (_, k) => {
-      const n = k + 1;
-      const picked = t.numbers.includes(n);
-      const hit = picked && draw.numbers.includes(n);
-      return `<span class="cell${picked ? ' x' : ''}${hit ? ' hit' : ''}">${n}</span>`;
-    }).join('');
-
-    const szInfo = t.superzahl == null ? '' :
-      `<span class="sz${r.sz ? ' hit' : ''}">Superzahl ${t.superzahl}</span>`;
-
-    card.innerHTML = `
-      <header>
-        <h2>${t.name}</h2>
-        <span class="badge c${r.count}">${label(r)}</span>
-      </header>
-      <div class="grid">${grid}</div>
-      ${szInfo}`;
-    wrap.append(card);
+    const row = document.createElement('div');
+    row.className = `row${isWin(r) ? ' win' : ''}`;
+    row.style.setProperty('--delay', `${1900 + i * 70}ms`);
+    const balls = document.createElement('div');
+    balls.className = 'balls row-balls';
+    t.numbers.forEach((n) => balls.append(ball(n, { cls: draw.numbers.includes(n) ? 'hit' : 'plain' })));
+    row.innerHTML = `<span class="row-no">${i + 1}.</span>`;
+    row.append(balls);
+    row.insertAdjacentHTML('beforeend', `<span class="badge c${r.count}">${r.count}${r.sz && r.count ? '<small>+SZ</small>' : ''}</span>`);
+    wrap.append(row);
   });
+  const szT = TICKETS.find((t) => t.superzahl != null)?.superzahl;
+  if (szT != null) {
+    wrap.insertAdjacentHTML('beforeend',
+      `<p class="row-sz${szT === draw.superNumber ? ' hit' : ''}">Eure Superzahl: <b>${szT}</b>${szT === draw.superNumber ? ' – Treffer!' : ''}</p>`);
+  }
 }
 
 function renderHistory(draws) {
