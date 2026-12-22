@@ -1,12 +1,28 @@
-import { TICKETS } from './tickets.js?v=d2895e3';
+import { TICKETS } from './tickets.js?v=5a579ec';
 
 const $ = (id) => document.getElementById(id);
 const fmtDate = (iso, opts) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString('de-DE', opts ?? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
+// Superzahl: von Hand eingebbar, auf diesem Gerät gespeichert. Standard aus tickets.js.
+const SZ_KEY = 'lotto-superzahl';
+const DEFAULT_SZ = TICKETS.find((t) => t.superzahl != null)?.superzahl ?? null;
+function getSz() {
+  try {
+    const v = localStorage.getItem(SZ_KEY);
+    if (v !== null && /^[0-9]$/.test(v)) return Number(v);
+  } catch {}
+  return DEFAULT_SZ;
+}
+function setSz(n) {
+  try { localStorage.setItem(SZ_KEY, String(n)); } catch {}
+}
+let DRAWS = [];
+
 function evaluate(ticket, draw) {
   const hits = ticket.numbers.filter((n) => draw.numbers.includes(n));
-  const sz = ticket.superzahl != null && ticket.superzahl === draw.superNumber;
+  const mySz = getSz();
+  const sz = mySz != null && mySz === draw.superNumber;
   return { hits, count: hits.length, sz };
 }
 
@@ -60,20 +76,37 @@ function renderCurrent(draw) {
     row.insertAdjacentHTML('beforeend', `<span class="badge c${r.count}">${r.count}${r.sz && r.count ? '<small>+SZ</small>' : ''}</span>`);
     wrap.append(row);
   });
-  const szT = TICKETS.find((t) => t.superzahl != null)?.superzahl;
-  if (szT != null) {
-    const hit = szT === draw.superNumber;
-    const row = document.createElement('div');
-    row.className = `row sz-row${hit ? ' win' : ''}`;
-    row.style.setProperty('--delay', `${1900 + TICKETS.length * 70}ms`);
-    const balls = document.createElement('div');
-    balls.className = 'balls row-balls';
-    balls.append(ball(szT, { cls: hit ? 'hit' : 'plain' }));
-    row.innerHTML = '<span class="row-no">SZ</span>';
-    row.append(balls);
-    row.insertAdjacentHTML('beforeend', `<span class="badge ${hit ? 'c1' : 'c0'}">${hit ? '✓' : '–'}</span>`);
-    wrap.append(row);
-  }
+  const szT = getSz();
+  const hit = szT != null && szT === draw.superNumber;
+  const row = document.createElement('div');
+  row.className = `row sz-row${hit ? ' win' : ''}`;
+  row.style.setProperty('--delay', `${1900 + TICKETS.length * 70}ms`);
+  row.innerHTML = `
+    <span class="row-no">SZ</span>
+    <label class="sz-input">
+      <span class="ball ${hit ? 'hit' : 'plain'}"><input id="szInput" type="text" inputmode="numeric"
+        pattern="[0-9]" maxlength="1" autocomplete="off" value="${szT ?? ''}" aria-label="Unsere Superzahl (0–9)"></span>
+      <span class="sz-hint">Superzahl antippen zum Ändern</span>
+    </label>
+    <span class="badge ${hit ? 'c1' : 'c0'}">${hit ? '✓' : '–'}</span>`;
+  wrap.append(row);
+  const input = row.querySelector('#szInput');
+  input.addEventListener('focus', () => input.select());
+  input.addEventListener('input', () => {
+    const v = input.value.replace(/[^0-9]/g, '').slice(-1);
+    input.value = v;
+    if (v === '') return;
+    setSz(Number(v));
+    input.blur();
+    renderAll(false);
+  });
+}
+
+function renderAll(animate) {
+  if (!DRAWS.length) return;
+  document.body.classList.toggle('no-anim', !animate);
+  renderCurrent(DRAWS[0]);
+  renderHistory(DRAWS);
 }
 
 function renderHistory(draws) {
@@ -121,8 +154,8 @@ async function load() {
     if (!res.ok) throw new Error(res.status);
     const { draws, updated } = await res.json();
     if (!draws?.length) throw new Error('leer');
-    renderCurrent(draws[0]);
-    renderHistory(draws);
+    DRAWS = draws;
+    renderAll(true);
     $('updated').textContent = `Zahlen zuletzt aktualisiert: ${fmtStamp(updated)} Uhr`;
     $('status').textContent = '';
   } catch (e) {
