@@ -1,4 +1,4 @@
-import { TICKETS } from './tickets.js?v=5a579ec';
+import { TICKETS } from './tickets.js?v=0908ff4';
 
 const $ = (id) => document.getElementById(id);
 const fmtDate = (iso, opts) =>
@@ -54,13 +54,6 @@ function renderCurrent(draw) {
   balls.append(sz);
 
   const results = TICKETS.map((t) => evaluate(t, draw));
-  const bestR = [...results].sort((a, b) => b.count - a.count || b.sz - a.sz)[0];
-  const best = bestR.count;
-  const wins = results.filter(isWin).length;
-  $('summary').innerHTML = wins
-    ? `<strong>${wins} Reihe${wins > 1 ? 'n' : ''} mit Gewinn!</strong> Bestes Ergebnis: ${label(bestR)}`
-    : best > 0 ? `Bestes Ergebnis: ${label(bestR)}` : 'Diesmal leider kein Treffer';
-
   const wrap = $('tickets');
   wrap.replaceChildren();
   TICKETS.forEach((t, i) => {

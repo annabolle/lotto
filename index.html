@@ -11,13 +11,12 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
-  <link rel="stylesheet" href="style.css?v=5a579ec">
+  <link rel="stylesheet" href="style.css?v=0908ff4">
 </head>
 <body>
   <header class="top">
     <div class="brand">LOTTO <span>6aus49</span></div>
     <div class="date" id="drawDate">&nbsp;</div>
-    <div class="note" id="updated">&nbsp;</div>
     <button class="refresh" id="refresh" type="button" aria-label="Aktualisieren">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
     </button>
@@ -27,9 +26,9 @@
     <section id="view-aktuell" class="view">
       <div class="draw-panel">
         <div class="balls" id="mainBalls" aria-live="polite"></div>
-        <p class="summary" id="summary"></p>
       </div>
       <div class="tickets" id="tickets"></div>
+      <p class="updated" id="updated"></p>
     </section>
 
     <section id="view-verlauf" class="view" hidden>
@@ -51,6 +50,6 @@
     </a>
   </nav>
 
-  <script type="module" src="app.js?v=5a579ec"></script>
+  <script type="module" src="app.js?v=0908ff4"></script>
 </body>
 </html>
