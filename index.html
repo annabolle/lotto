@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#b3121b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Lotto">
+  <title>Unsere Scheine</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">LOTTO <span>6aus49</span></div>
+    <div class="date" id="drawDate">&nbsp;</div>
+  </header>
+
+  <main>
+    <section id="view-aktuell" class="view">
+      <div class="draw-panel">
+        <div class="balls" id="mainBalls" aria-live="polite"></div>
+        <p class="summary" id="summary"></p>
+      </div>
+      <div class="tickets" id="tickets"></div>
+    </section>
+
+    <section id="view-verlauf" class="view" hidden>
+      <h1 class="view-title">Letzte 5 Samstage</h1>
+      <div id="history"></div>
+    </section>
+
+    <p class="status" id="status"></p>
+  </main>
+
+  <nav class="tabbar">
+    <a href="#aktuell" data-view="aktuell" class="tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><text x="12" y="16" text-anchor="middle">7</text></svg>
+      Aktuell
+    </a>
+    <a href="#verlauf" data-view="verlauf" class="tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      Verlauf
+    </a>
+  </nav>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

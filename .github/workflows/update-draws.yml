@@ -1,0 +1,30 @@
+name: Lottozahlen aktualisieren
+
+on:
+  schedule:
+    # Ziehung ist samstags ca. 19:25 Uhr deutscher Zeit (UTC+1). Mehrere Versuche, falls lotto.de spät dran ist.
+    - cron: '0 19,20,22 * * 6'
+    - cron: '0 8 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/fetch-draws.mjs
+      - name: Commit, wenn sich etwas geändert hat
+        run: |
+          # Nur der Zeitstempel geändert? Dann nichts committen.
+          if git diff --quiet -I '"updated"' -- data/draws.json; then echo "Keine neuen Zahlen"; exit 0; fi
+          git config user.name "lotto-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/draws.json
+          git commit -m "Ziehungszahlen aktualisiert"
+          git push

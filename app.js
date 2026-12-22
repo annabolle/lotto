@@ -1,0 +1,126 @@
+import { TICKETS } from './tickets.js';
+
+const $ = (id) => document.getElementById(id);
+const fmtDate = (iso, opts) =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString('de-DE', opts ?? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+function evaluate(ticket, draw) {
+  const hits = ticket.numbers.filter((n) => draw.numbers.includes(n));
+  const sz = ticket.superzahl != null && ticket.superzahl === draw.superNumber;
+  return { hits, count: hits.length, sz };
+}
+
+function label({ count, sz }) {
+  if (count === 0) return 'Keine Treffer';
+  return `${count} Richtige${sz ? ' + SZ' : ''}`;
+}
+
+// Gewinn ab 2 Richtige + Superzahl oder 3 Richtige
+const isWin = ({ count, sz }) => count >= 3 || (count === 2 && sz);
+
+function ball(n, { cls = '', delay = 0 } = {}) {
+  const el = document.createElement('span');
+  el.className = `ball ${cls}`;
+  el.style.setProperty('--delay', `${delay}ms`);
+  el.innerHTML = `<b>${n}</b>`;
+  return el;
+}
+
+function renderCurrent(draw) {
+  $('drawDate').textContent = `Ziehung vom ${fmtDate(draw.date)}`;
+
+  const balls = $('mainBalls');
+  balls.replaceChildren();
+  // Zahlen in Ziehungsreihenfolge, dann die Superzahl
+  draw.numbers.forEach((n, i) => balls.append(ball(n, { cls: 'roll', delay: i * 280 })));
+  const sz = ball(draw.superNumber, { cls: 'roll super', delay: 6 * 280 + 200 });
+  sz.title = 'Superzahl';
+  balls.append(sz);
+
+  const results = TICKETS.map((t) => evaluate(t, draw));
+  const best = Math.max(...results.map((r) => r.count));
+  const wins = results.filter(isWin).length;
+  $('summary').innerHTML = wins
+    ? `<strong>${wins} Schein${wins > 1 ? 'e' : ''} mit Gewinn!</strong> Bestes Ergebnis: ${best} Richtige`
+    : best > 0 ? `Bestes Ergebnis: ${best} Richtige` : 'Diesmal leider kein Treffer';
+
+  const wrap = $('tickets');
+  wrap.replaceChildren();
+  TICKETS.forEach((t, i) => {
+    const r = results[i];
+    const card = document.createElement('article');
+    card.className = `slip${isWin(r) ? ' win' : ''}`;
+    card.style.setProperty('--delay', `${1900 + i * 70}ms`);
+
+    const grid = Array.from({ length: 49 }, (_, k) => {
+      const n = k + 1;
+      const picked = t.numbers.includes(n);
+      const hit = picked && draw.numbers.includes(n);
+      return `<span class="cell${picked ? ' x' : ''}${hit ? ' hit' : ''}">${n}</span>`;
+    }).join('');
+
+    const szInfo = t.superzahl == null ? '' :
+      `<span class="sz${r.sz ? ' hit' : ''}">Superzahl ${t.superzahl}</span>`;
+
+    card.innerHTML = `
+      <header>
+        <h2>${t.name}</h2>
+        <span class="badge c${r.count}">${label(r)}</span>
+      </header>
+      <div class="grid">${grid}</div>
+      ${szInfo}`;
+    wrap.append(card);
+  });
+}
+
+function renderHistory(draws) {
+  const wrap = $('history');
+  wrap.replaceChildren();
+  draws.forEach((draw) => {
+    const results = TICKETS.map((t) => evaluate(t, draw));
+    const item = document.createElement('article');
+    item.className = 'hist';
+    const balls = document.createElement('div');
+    balls.className = 'balls small';
+    [...draw.numbers].sort((a, b) => a - b).forEach((n) => balls.append(ball(n)));
+    balls.append(ball(draw.superNumber, { cls: 'super' }));
+
+    item.innerHTML = `<h2>${fmtDate(draw.date, { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' })}</h2>`;
+    item.append(balls);
+
+    const chips = document.createElement('ul');
+    chips.className = 'chips';
+    chips.innerHTML = results.map((r, i) => `
+      <li class="c${r.count}${isWin(r) ? ' win' : ''}" title="${TICKETS[i].name}: ${label(r)}">
+        <span>S${i + 1}</span><b>${r.count}${r.sz ? '+' : ''}</b>
+      </li>`).join('');
+    item.append(chips);
+    wrap.append(item);
+  });
+}
+
+function showView() {
+  const view = location.hash === '#verlauf' ? 'verlauf' : 'aktuell';
+  document.querySelectorAll('.view').forEach((v) => (v.hidden = v.id !== `view-${view}`));
+  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.view === view));
+  window.scrollTo(0, 0);
+}
+
+async function load() {
+  try {
+    const res = await fetch(`data/draws.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    const { draws, updated } = await res.json();
+    if (!draws?.length) throw new Error('leer');
+    renderCurrent(draws[0]);
+    renderHistory(draws);
+    $('status').textContent = `Zuletzt von lotto.de geholt: ${new Date(updated).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}`;
+  } catch (e) {
+    $('status').textContent = 'Die Ziehungszahlen konnten nicht geladen werden. Bitte später erneut versuchen.';
+    console.error(e);
+  }
+}
+
+window.addEventListener('hashchange', showView);
+showView();
+load();
