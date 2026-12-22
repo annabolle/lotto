@@ -31,8 +31,8 @@ function renderCurrent(draw) {
 
   const balls = $('mainBalls');
   balls.replaceChildren();
-  // Zahlen in Ziehungsreihenfolge, dann die Superzahl
-  draw.numbers.forEach((n, i) => balls.append(ball(n, { cls: 'roll', delay: i * 280 })));
+  // Zahlen aufsteigend sortiert, dann die Superzahl
+  [...draw.numbers].sort((a, b) => a - b).forEach((n, i) => balls.append(ball(n, { cls: 'roll', delay: i * 280 })));
   const sz = ball(draw.superNumber, { cls: 'roll super', delay: 6 * 280 + 200 });
   sz.title = 'Superzahl';
   balls.append(sz);
