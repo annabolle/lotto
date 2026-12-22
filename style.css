@@ -28,7 +28,19 @@ body {
   color: #fff;
   padding: calc(14px + env(safe-area-inset-top)) var(--gutter) 14px;
   text-align: center;
+  position: relative;
 }
+.note { font-size: 12px; opacity: .75; margin-top: 2px; }
+.refresh {
+  position: absolute; right: 10px; top: calc(10px + env(safe-area-inset-top));
+  width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0;
+  background: rgba(255,255,255,.16); color: #fff; cursor: pointer;
+  display: grid; place-items: center; -webkit-tap-highlight-color: transparent;
+}
+.refresh:active { background: rgba(255,255,255,.3); }
+.refresh svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.refresh.spin svg { animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .brand { font-weight: 900; letter-spacing: .08em; font-size: 20px; }
 .brand span { font-weight: 600; opacity: .85; }
 .date { font-size: 14px; opacity: .9; margin-top: 2px; }

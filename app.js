@@ -41,7 +41,7 @@ function renderCurrent(draw) {
   const best = Math.max(...results.map((r) => r.count));
   const wins = results.filter(isWin).length;
   $('summary').innerHTML = wins
-    ? `<strong>${wins} Schein${wins > 1 ? 'e' : ''} mit Gewinn!</strong> Bestes Ergebnis: ${best} Richtige`
+    ? `<strong>${wins} Reihe${wins > 1 ? 'n' : ''} mit Gewinn!</strong> Bestes Ergebnis: ${best} Richtige`
     : best > 0 ? `Bestes Ergebnis: ${best} Richtige` : 'Diesmal leider kein Treffer';
 
   const wrap = $('tickets');
@@ -92,7 +92,7 @@ function renderHistory(draws) {
     chips.className = 'chips';
     chips.innerHTML = results.map((r, i) => `
       <li class="c${r.count}${isWin(r) ? ' win' : ''}" title="${TICKETS[i].name}: ${label(r)}">
-        <span>S${i + 1}</span><b>${r.count}${r.sz ? '+' : ''}</b>
+        <span>R${i + 1}</span><b>${r.count}${r.sz ? '+' : ''}</b>
       </li>`).join('');
     item.append(chips);
     wrap.append(item);
@@ -106,7 +106,13 @@ function showView() {
   window.scrollTo(0, 0);
 }
 
+const fmtStamp = (iso) =>
+  new Date(iso).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
 async function load() {
+  const btn = $('refresh');
+  btn.classList.add('spin');
+  btn.disabled = true;
   try {
     const res = await fetch(`data/draws.json?t=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) throw new Error(res.status);
@@ -114,13 +120,17 @@ async function load() {
     if (!draws?.length) throw new Error('leer');
     renderCurrent(draws[0]);
     renderHistory(draws);
-    $('status').textContent = `Zuletzt von lotto.de geholt: ${new Date(updated).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}`;
+    $('updated').textContent = `Zahlen zuletzt aktualisiert: ${fmtStamp(updated)} Uhr`;
+    $('status').textContent = '';
   } catch (e) {
     $('status').textContent = 'Die Ziehungszahlen konnten nicht geladen werden. Bitte später erneut versuchen.';
     console.error(e);
+  } finally {
+    setTimeout(() => { btn.classList.remove('spin'); btn.disabled = false; }, 500);
   }
 }
 
+$('refresh').addEventListener('click', load);
 window.addEventListener('hashchange', showView);
 showView();
 load();
