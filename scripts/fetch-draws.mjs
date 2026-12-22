@@ -1,9 +1,9 @@
-// Holt die letzten 5 Samstagsziehungen (LOTTO 6aus49) von lotto.de
+// Holt die letzten 10 Samstagsziehungen (LOTTO 6aus49) von lotto.de
 // und schreibt sie nach data/draws.json. Ohne Abhängigkeiten, Node 18+.
 import { writeFile, mkdir } from 'node:fs/promises';
 
 const API = 'https://www.lotto.de/api/stats/entities.lotto';
-const COUNT = 5;
+const COUNT = 10;
 
 async function get(path) {
   const res = await fetch(`${API}/${path}`, { headers: { 'User-Agent': 'Mozilla/5.0 (lotto-app)' } });

@@ -1,4 +1,4 @@
-import { TICKETS } from './tickets.js?v=f01b147';
+import { TICKETS } from './tickets.js?v=5d43d75';
 
 const $ = (id) => document.getElementById(id);
 const fmtDate = (iso, opts) =>
