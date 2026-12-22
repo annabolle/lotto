@@ -125,8 +125,8 @@ main { max-width: 760px; margin: 0 auto; padding: 0 var(--gutter); }
 .badge.c1, .badge.c2 { background: #f8d9d6; color: var(--red); }
 .badge.c3, .badge.c4, .badge.c5, .badge.c6 { background: var(--red); color: #fff; }
 .row.win { background: #fff0ee; border-radius: 10px; }
-.row-sz { margin: 8px 2px 2px; font-size: 13px; color: var(--muted); }
-.row-sz.hit { color: var(--red); }
+.sz-row { border-top: 2px solid #e4dccb; }
+.sz-row .row-no { font-size: 13px; }
 
 /* Verlauf */
 .view-title { font-size: 20px; margin: 20px 0 12px; }

@@ -1,4 +1,4 @@
-import { TICKETS } from './tickets.js?v=5d43d75';
+import { TICKETS } from './tickets.js?v=d2895e3';
 
 const $ = (id) => document.getElementById(id);
 const fmtDate = (iso, opts) =>
@@ -38,11 +38,12 @@ function renderCurrent(draw) {
   balls.append(sz);
 
   const results = TICKETS.map((t) => evaluate(t, draw));
-  const best = Math.max(...results.map((r) => r.count));
+  const bestR = [...results].sort((a, b) => b.count - a.count || b.sz - a.sz)[0];
+  const best = bestR.count;
   const wins = results.filter(isWin).length;
   $('summary').innerHTML = wins
-    ? `<strong>${wins} Reihe${wins > 1 ? 'n' : ''} mit Gewinn!</strong> Bestes Ergebnis: ${best} Richtige`
-    : best > 0 ? `Bestes Ergebnis: ${best} Richtige` : 'Diesmal leider kein Treffer';
+    ? `<strong>${wins} Reihe${wins > 1 ? 'n' : ''} mit Gewinn!</strong> Bestes Ergebnis: ${label(bestR)}`
+    : best > 0 ? `Bestes Ergebnis: ${label(bestR)}` : 'Diesmal leider kein Treffer';
 
   const wrap = $('tickets');
   wrap.replaceChildren();
@@ -61,8 +62,17 @@ function renderCurrent(draw) {
   });
   const szT = TICKETS.find((t) => t.superzahl != null)?.superzahl;
   if (szT != null) {
-    wrap.insertAdjacentHTML('beforeend',
-      `<p class="row-sz${szT === draw.superNumber ? ' hit' : ''}">Eure Superzahl: <b>${szT}</b>${szT === draw.superNumber ? ' – Treffer!' : ''}</p>`);
+    const hit = szT === draw.superNumber;
+    const row = document.createElement('div');
+    row.className = `row sz-row${hit ? ' win' : ''}`;
+    row.style.setProperty('--delay', `${1900 + TICKETS.length * 70}ms`);
+    const balls = document.createElement('div');
+    balls.className = 'balls row-balls';
+    balls.append(ball(szT, { cls: hit ? 'hit' : 'plain' }));
+    row.innerHTML = '<span class="row-no">SZ</span>';
+    row.append(balls);
+    row.insertAdjacentHTML('beforeend', `<span class="badge ${hit ? 'c1' : 'c0'}">${hit ? '✓' : '–'}</span>`);
+    wrap.append(row);
   }
 }
 
